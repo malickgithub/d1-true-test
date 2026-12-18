@@ -90,6 +90,12 @@ function getIpHash(req) {
 }
 function isRateLimited(ipHash) {
   const now = Date.now();
+  if (rateBuckets.size > 10000) {
+    for (const [key, bucket] of rateBuckets) {
+      if (now - bucket.startedAt >= RATE_LIMIT_WINDOW_MS) rateBuckets.delete(key);
+    }
+    if (rateBuckets.size > 10000) rateBuckets.clear();
+  }
   const bucket = rateBuckets.get(ipHash);
   if (!bucket || now - bucket.startedAt >= RATE_LIMIT_WINDOW_MS) {
     rateBuckets.set(ipHash, { startedAt: now, count: 1 });
