@@ -1,0 +1,6 @@
+{
+  "name": "SI Services",
+  "description": "SI Services accompagne entrepreneurs et entreprises : production, commerce, événements, mise en relation d'affaires, formalisation, formation et financement.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
