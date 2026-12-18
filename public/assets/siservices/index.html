@@ -81,6 +81,7 @@ h2{font-size:clamp(1.8rem,4vw,2.7rem);font-weight:700;letter-spacing:-.01em;marg
 @media(max-width:860px){.cg{grid-template-columns:1fr}}
 .info p{margin:0 0 14px;color:var(--muted)}.info b{color:var(--ink)}
 form{display:grid;gap:14px}
+.form-trap{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}#form-status{min-height:1.5em;margin:0;color:var(--muted);font-size:.95rem}#f button:disabled{opacity:.65;cursor:wait}
 label{display:grid;gap:5px;font-weight:600;font-size:.93rem}
 input,select,textarea{font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 textarea{min-height:120px;resize:vertical}
@@ -299,12 +300,15 @@ footer{background:#072a78}
 <p>Dites-nous où vous en êtes. Nous vous répondons avec les prochaines étapes.</p>
 <p><b>Adresse</b><br>YOFF LAYENNE EN FACE AUTOROUTE, Dakar, Sénégal</p>
 <p><b>Téléphone</b><br>+221 77 659 08 28</p>
-<p><b>E-mail</b><br>contact@siservices.siservices.sn</p></div>
+<p><b>E-mail</b><br>contact@siservices.sn</p></div>
 <form id="f">
-<label>Nom complet<input name="n" required autocomplete="name"></label>
-<label>E-mail<input name="e" type="email" required autocomplete="email"></label>
-<label>Votre besoin<select name="b"><option>Formalisation</option><option>Formation</option><option>Financement</option><option>Mise en relation d'affaires</option><option>Événement</option><option>Production, commerce ou exploitation</option><option>Autre</option></select></label>
-<label>Message<textarea name="m" required></textarea></label>
+<label>Nom complet<input name="n" required autocomplete="name" maxlength="100"></label>
+<label>E-mail<input name="e" type="email" required autocomplete="email" maxlength="254"></label>
+<label>Téléphone<input name="t" type="tel" required autocomplete="tel" inputmode="tel" maxlength="24" placeholder="+221 77 000 00 00"></label>
+<label>Votre besoin<select name="b" required><option value="">Sélectionnez votre besoin</option><option>Formalisation</option><option>Formation</option><option>Financement</option><option>Mise en relation d'affaires</option><option>Événement</option><option>Production, commerce ou exploitation</option><option>Autre</option></select></label>
+<label>Message<textarea name="m" required maxlength="2000"></textarea></label>
+<div class="form-trap" aria-hidden="true"><label>Ne pas remplir<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<p id="form-status" role="status" aria-live="polite"></p>
 <button class="btn g" type="submit">Envoyer ma demande</button>
 </form>
 </div></section>
@@ -327,31 +331,43 @@ footer{background:#072a78}
 var b=document.querySelector(".mb"),n=document.getElementById("nv");
 b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)});
 n.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open")}});
-document.getElementById("f").addEventListener("submit",function(e){
+document.getElementById("f").addEventListener("submit",async function(e){
   e.preventDefault();
-  var fd=new FormData(e.target);
-  var name=(fd.get("n")||"").toString().trim();
-  var email=(fd.get("e")||"").toString().trim();
-  var need=(fd.get("b")||"").toString().trim();
-  var msg=(fd.get("m")||"").toString().trim();
-
-  if(!name || !email || !msg){
-    alert("Veuillez remplir tous les champs requis.");
-    return;
+  var form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+  var status=document.getElementById("form-status");
+  var fd=new FormData(form);
+  var payload={
+    nom_complet:(fd.get("n")||"").toString().trim(),
+    email:(fd.get("e")||"").toString().trim(),
+    telephone:(fd.get("t")||"").toString().trim(),
+    besoin:(fd.get("b")||"").toString().trim(),
+    message:(fd.get("m")||"").toString().trim(),
+    website:(fd.get("website")||"").toString().trim()
+  };
+  status.textContent="";
+  if(!form.reportValidity())return;
+  button.disabled=true;
+  button.setAttribute("aria-busy","true");
+  var originalLabel=button.textContent;
+  button.textContent="Envoi en cours…";
+  try{
+    var response=await fetch("/api/demandes",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      credentials:"same-origin",
+      body:JSON.stringify(payload)
+    });
+    var result=await response.json().catch(function(){return {};});
+    if(!response.ok)throw new Error(result.message||"Votre demande n’a pas pu être envoyée. Réessayez dans quelques instants.");
+    form.reset();
+    status.textContent=result.message||"Votre demande a bien été enregistrée. Merci.";
+  }catch(error){
+    status.textContent=error.message||"Une erreur est survenue. Veuillez réessayer.";
+  }finally{
+    button.disabled=false;
+    button.removeAttribute("aria-busy");
+    button.textContent=originalLabel;
   }
-  if(name.length > 100 || email.length > 100 || msg.length > 2000){
-    alert("Les données saisies dépassent la taille maximale autorisée.");
-    return;
-  }
-  var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if(!emailRegex.test(email)){
-    alert("Veuillez entrer une adresse e-mail valide.");
-    return;
-  }
-
-  var subject = "Demande : " + need;
-  var body = msg + "\n\nClient : " + name + "\nE-mail : " + email;
-  location.href = "mailto:contact@siservices.siservices.sn?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
 });
 var cards=document.querySelectorAll("#services .card"),sel=document.querySelector('#f select[name="b"]'),rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 cards.forEach(function(c){
