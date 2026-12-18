@@ -235,6 +235,113 @@ footer{background:#072a78}
   #perspectives .art .pic::after{display:none}
   #perspectives .art:hover,#perspectives .art:focus-within{transform:translateY(-3px)}
 }
+
+/* RESPONSIVE PATCH — SI SERVICES */
+
+/* Tablettes */
+@media (max-width: 900px) {
+  .hero .wrap {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .cg {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  footer .wrap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Smartphones */
+@media (max-width: 600px) {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .wrap {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .hero {
+    padding: 44px 0 56px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 9vw, 2.7rem);
+  }
+
+  .hero p {
+    font-size: 1rem;
+  }
+
+  .btns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btns .btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .grid,
+  .steps,
+  .news {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cg {
+    gap: 24px;
+  }
+
+  #perspectives .art .pic {
+    min-height: 0;
+  }
+
+  #perspectives .art .t {
+    padding: 18px;
+  }
+
+  footer .wrap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    max-width: 100%;
+  }
+}
+
+/* Petits smartphones */
+@media (max-width: 380px) {
+  .wrap {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+
+  .hero {
+    padding: 36px 0 46px;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+  }
+}
+
 </style>
 </head>
 <body>
